@@ -1,0 +1,35 @@
+name: import
+
+on:
+  push:
+    paths:
+      - nginxmatch-0.1.0-source.tar.gz
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: unpack the source tarball into the repository root
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/src
+          tar xzf nginxmatch-0.1.0-source.tar.gz -C /tmp/src
+          find /tmp/src -name '__pycache__' -type d -prune -exec rm -rf {} +
+          cp -a /tmp/src/nginxmatch/. .
+          rm -f nginxmatch-0.1.0-source.tar.gz
+          rm -f .github/workflows/import.yml
+          ls -a
+
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "bugshunter666"
+          git config user.email "ahmedayman1234dsaa@gmail.com"
+          git add -A
+          git commit -m "nginxmatch 0.1.0" -m "Reads nginx -T output and says which server block and which location block answer a request, with the file and line, and names what it does not simulate."
+          git push origin HEAD:main

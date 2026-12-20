@@ -1,5 +1,7 @@
 # nginxmatch
 
+[![test](https://github.com/bugshunter666/nginxmatch/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/nginxmatch/actions/workflows/test.yml)
+
 Says which server block and which location block answer a request, and why.
 
 Paste it your real configuration (`nginx -T` output, includes and all), give it a

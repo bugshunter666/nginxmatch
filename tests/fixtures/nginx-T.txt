@@ -1,0 +1,99 @@
+# configuration file /etc/nginx/nginx.conf:
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+
+events {
+	worker_connections 768;
+}
+
+http {
+	sendfile on;
+	keepalive_timeout 65;
+	include /etc/nginx/mime.types;
+	include /etc/nginx/conf.d/*.conf;
+	include /etc/nginx/sites-enabled/*;
+
+	map $http_upgrade $connection_upgrade {
+		default upgrade;
+		''      close;
+	}
+
+	server {
+		listen 80 default_server;
+		listen [::]:80 default_server;
+		server_name _;
+		return 301 https://$host$request_uri;
+	}
+}
+
+# configuration file /etc/nginx/mime.types:
+types {
+	text/html html htm;
+	image/png png;
+}
+
+# configuration file /etc/nginx/conf.d/api.conf:
+server {
+	listen 443 ssl;
+	server_name api.example.com;
+
+	ssl_certificate /etc/letsencrypt/live/api.example.com/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+
+	location / {
+		root /srv/api/public;
+		try_files $uri $uri/ @app;
+	}
+
+	location @app {
+		proxy_pass http://127.0.0.1:3000;
+		proxy_set_header Host $host;
+	}
+
+	location ^~ /api/ {
+		proxy_pass http://127.0.0.1:8080;
+		proxy_set_header X-Real-IP $remote_addr;
+	}
+
+	location ~ \.php$ {
+		return 404;
+	}
+}
+
+# configuration file /etc/nginx/sites-enabled/site.conf:
+server {
+	listen 443 ssl;
+	server_name example.com www.example.com;
+
+	root /var/www/html;
+	index index.html index.htm;
+
+	location = /health {
+		return 200 "ok\n";
+	}
+
+	location / {
+		try_files $uri $uri/ =404;
+	}
+
+	location ~* \.(jpg|jpeg|png)$ {
+		expires 30d;
+	}
+
+	location /static/ {
+		alias /srv/assets/;
+	}
+
+	location /admin/ {
+		location ~ \.php$ {
+			return 403;
+		}
+	}
+}
+
+server {
+	listen 443 ssl;
+	server_name ~^shop\..+\.example\.com$;
+	root /var/www/shops;
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nginxmatch"
+version = "0.1.0"
+description = "Say which nginx server block and location block answer a request, and why"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "bugshunter666"}]
+keywords = ["nginx", "location", "server_name", "debugging", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+]
+
+[project.scripts]
+nginxmatch = "nginxmatch.cli:main"
+
+[tool.setuptools]
+packages = ["nginxmatch"]

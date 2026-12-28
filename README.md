@@ -18,8 +18,7 @@ tells you what that configuration says.
 pipx install git+https://github.com/bugshunter666/nginxmatch
 ```
 
-There is no PyPI package for this tool. The name `nginxmatch` is unclaimed on
-PyPI and not ours. Install from the git URL above.
+Not on PyPI. Install from the repository:
 
 Standard library only, no network, no credentials, Python 3.8 or newer declared;
 the version this was developed and tested on is 3.10.12.
